@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Samuray · Hareket seçimi</title>
+<style>
+:root{color-scheme:dark;--dim:#a8b6ba;--ink:#f0f4f5;--accent:#f0c797;--line:#324045}
+*{box-sizing:border-box}body{margin:0;background:#0e1417;color:var(--ink);font:15px/1.4 "Segoe UI",sans-serif}main{margin:auto;max-width:1660px;padding:18px 3vw}
+a{color:#b8d8da}header,.tools,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:16px}
+h1{font-size:clamp(20px,2vw,29px);font-weight:600;letter-spacing:-.03em;margin:0}small,footer{color:var(--dim);font-size:13px}
+button,select{font:inherit;color:inherit;background:#1c272c;border:1px solid var(--line);border-radius:7px;padding:8px 13px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--accent)}
+.layout{display:grid;grid-template-columns:228px minmax(0,1fr);gap:20px}nav{display:grid;gap:6px;align-content:start}
+nav button{display:flex;align-items:center;gap:10px;text-align:left;padding:11px 10px}nav button span{color:var(--dim);font:13px Consolas,monospace;min-width:33px}nav i{font-style:normal;margin-left:auto;color:#9ce2bc}
+button[aria-pressed=true]{border-color:var(--accent);background:#382e25;color:#ffdeb6}
+.tools{justify-content:space-between;margin-bottom:10px}.row{gap:6px}
+video{display:block;width:100%;max-height:calc(100vh - 254px);min-height:255px;background:#090e10;object-fit:contain;border-radius:7px}
+.bar{margin:10px 0;display:flex;align-items:center;gap:10px}input[type=range]{width:100%;min-width:40px;accent-color:var(--accent)}output{min-width:66px;font-size:14px;font-variant-numeric:tabular-nums}
+#hint{color:#efc691;font-size:14px}footer{border-top:1px solid var(--line);padding:11px 0;margin-top:14px;justify-content:space-between}
+@media(max-width:950px){.layout{grid-template-columns:1fr;gap:10px}nav{display:flex;overflow:auto;padding-bottom:6px}nav button{white-space:nowrap;padding:8px}video{min-height:0;max-height:65vh}main{padding:12px}.tools,footer{gap:6px}button,select{padding:6px 10px}}
+</style>
+<main>
+<header><h1>Samuray · Hareket seçimi</h1><div class="row"><a href="Samuray.mp4">Tümünü tek videoda izle</a></div></header>
+<div class="layout"><nav id="list" aria-label="Hareketler"></nav>
+<section>
+<div class="tools"><div class="row" id="views"><button>Arkadan</button><button>Yandan</button><button>Eller</button></div>
+<div class="row"><small>Hız</small><select aria-label="Oynatma hızı" id="speed"><option value=".25">0,25×</option><option value=".5">0,5×</option><option selected value="1">1× kaynak</option><option value="1.05">1,05×</option><option value="1.1">1,10×</option></select><button id="full">Tam ekran</button></div></div>
+<video id="movie" loop muted autoplay playsinline preload="auto"></video>
+<div class="bar"><button id="play">Duraklat</button><button id="prev" aria-label="Önceki kare">◀</button>
+<input aria-label="Kare" id="scrub" type="range" value="0" min="0" step="1"><button id="next" aria-label="Sonraki kare">▶</button><output id="frame"></output></div>
+<div class="tools"><div class="row"><button id="yes">Seç</button><button id="no">Ele</button><button id="undo">Kararsız</button></div>
+<div class="row"><small id="cnt"></small><button id="copy">Kararları kopyala</button></div></div>
+<div id="hint"></div>
+</section></div>
+<footer><span>48 kare/sn · Boşluk oynatır veya durdurur. ← → tek kare ilerler. Kararların bu cihazda kalır.</span>
+<span><a href="https://sketchfab.com/3d-models/kettle-samurai-4be3478caff84ace8dd5d4b90a2923ff">Kettle Samurai · Zluh</a> · <a href="https://creativecommons.org/licenses/by/4.0/deed.tr">CC BY 4.0</a> · Hero Samurai uyarlaması</span></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),v=$('movie'),r=$('scrub'),buttons=[...$('views').children];
+const names=['Bekleme','Kılıçlı bekleme','Zıplama','Kılıçlı zıplama','Koşu','Kılıçlı koşu','Yürüyüş','Kılıçlı yürüyüş','Kından çekme','Kına geri koyma'], codes=['05','06','07','08','09','10','12','13','11 +','11 −'],counts=[80,60,76,78,40,40,80,80,64,120];
+let clip=5,angle=0,want=true,marks={},generation=0;
+try{marks=JSON.parse(localStorage.getItem('kettleReview1'))||{}}catch{}
+const ids=[5,4,7,6,0,1,2,3,8,9];
+const tabs=ids.map(i=>{let b=document.createElement('button');b.innerHTML='<span>'+codes[i]+'</span>'+names[i]+'<i></i>';b.onclick=()=>load(i,angle,0);$('list').append(b);return b});
+function redraw(){
+ tabs.forEach((b,k)=>{let i=ids[k];b.setAttribute('aria-pressed',clip===i);b.lastChild.textContent=marks[i]||''});
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',angle===i));
+ $('cnt').textContent=Object.values(marks).filter(Boolean).length+' / 10 karar';
+ $('yes').setAttribute('aria-pressed',marks[clip]==='✓');$('no').setAttribute('aria-pressed',marks[clip]==='×');
+ $('hint').textContent=clip===9?'Kına geri koyarken sol el ile kılıç modeli 241 örneğin 16’sında kesişiyor. Eller görünümünde 0,25× hızla inceleyebilirsin.':clip===2||clip===3?'Zıplama pozu yerinde oynatılıyor. Oyunun dikey hareketi eklenmedi.':'';
+}
+function show(){r.value=Math.min(+r.max,Math.floor(v.currentTime*48+.0001));$('frame').textContent=(+r.value+1)+' / '+counts[clip];$('play').textContent=want?'Duraklat':'Oynat'}
+function load(i,a,f){clip=i;angle=a;r.max=counts[i]-1;const g=++generation;v.pause();v.src='v'+i+a+'.mp4';v.onloadedmetadata=()=>{if(g!==generation)return;v.currentTime=f/48;v.playbackRate=+$('speed').value;if(want)v.play().catch(()=>{});else v.pause();show()};redraw()}
+function go(f){want=false;v.pause();v.currentTime=(f+counts[clip])%counts[clip]/48+.001;show()}
+buttons.forEach((b,a)=>b.onclick=()=>load(clip,a,+r.value));
+$('play').onclick=()=>{want=!want;if(want)v.play();else v.pause();show()};v.onclick=$('play').onclick;
+$('next').onclick=()=>go(+r.value+1);$('prev').onclick=()=>go(+r.value-1);r.oninput=()=>go(+r.value);
+$('speed').onchange=()=>v.playbackRate=+$('speed').value;$('full').onclick=()=>{v.controls=true;v.requestFullscreen()};document.onfullscreenchange=()=>{v.controls=!!document.fullscreenElement;if(!document.fullscreenElement)want=!v.paused};
+document.onkeydown=e=>{if(e.target.tagName==='SELECT')return;if(['Space','ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();if(e.code==='Space')$('play').click();else go(+r.value+(e.code==='ArrowRight'?1:-1))}};
+for(let [k,m] of [['yes','✓'],['no','×'],['undo','']])$(k).onclick=()=>{marks[clip]=m;try{localStorage.setItem('kettleReview1',JSON.stringify(marks))}catch{}redraw()};
+$('copy').onclick=async()=>{let t=ids.filter(i=>marks[i]).map(i=>names[i]+(marks[i]==='✓'?' kalsın':' elensin')).join(', ');if(!t){$('cnt').textContent='Henüz karar yok';return}try{await navigator.clipboard.writeText(t);$('cnt').textContent='Kopyalandı'}catch{prompt('Seçimlerin',t)}};
+load(5,0,0);function tick(){if(v.readyState>=1)show();requestAnimationFrame(tick)}tick();
+</script></html>
