@@ -1,7 +1,20 @@
 # baked-retarget
 
-Skill (Claude Code / Codex): transfer animations onto **one specific character with no visible error** by baking
-per-skeleton poses at 96 Hz offline, instead of runtime Humanoid retargeting. Method and code: [SKILL.md](SKILL.md).
+Bake animation offline for a target skeleton and play it in Unity. See [SKILL.md](SKILL.md) for the full workflow.
+
+## Hand tools
+
+[Quick start and custom bone mapping](reference/hands.md) · Blender export, Python + NumPy + SciPy, both hands, three or four bones per finger. Each solve uses the target skin and measured dimensions.
+
+| Tool | Purpose |
+|---|---|
+| [solve_fist.py](scripts/solve_fist.py) | Oval weapon grips with two measured radii and roll |
+| [kavrama.py](scripts/kavrama.py) | Round hilts and shafts |
+| [el_coz.py](scripts/el_coz.py) | Bare fist, two-finger sign and crossed fingers |
+| [apply_hand.py](scripts/apply_hand.py) | Blend a solution into selected samples |
+| [motion.py](scripts/motion.py) | Stabilize elbows and smooth rotations with locked contacts |
+
+The previews below show the original Kettle transfer. Inspect each new result for clearance and penetration.
 
 ## Preview: source rig vs. target character, same frame
 
